@@ -6,6 +6,10 @@
 
 从 git commits 自动生成工作日志的 Python CLI。把技术性的 commit 记录整理成自然、可读的日报或周报，支持终端输出、复制到剪贴板和推送到 Webhook。
 
+![WorkHelper 终端输出示例](docs/demo.png)
+
+*终端输出示例：未配置 API Key 时自动降级为原始 commit 记录*
+
 ## 特性
 
 - 从多个 git 仓库提取指定日期或本周的提交（含所有分支，忽略 merge commit）
@@ -17,6 +21,16 @@
 ## 安装
 
 需要 Python 3.11+ 和 Git。
+
+### 从 Release 安装（推荐）
+
+```bash
+pip install https://github.com/mjianqing/WorkHelper/releases/download/v1.0.0/worklog_cli-1.0.0-py3-none-any.whl
+```
+
+也可以从 [Releases](https://github.com/mjianqing/WorkHelper/releases/latest) 下载 `.whl` 后执行 `pip install worklog_cli-1.0.0-py3-none-any.whl`。
+
+### 从源码安装
 
 ```bash
 pip install git+https://github.com/mjianqing/WorkHelper.git
@@ -112,7 +126,7 @@ worklog push --webhook        # 生成并推送到 Webhook
 worklog --version             # 查看版本
 ```
 
-也可以用 `-c path/to/config.toml` 指定配置文件。
+配置也可以放在其他位置：`-c` 是子命令选项，例如 `worklog day 2026-12-18 -c path/to/config.toml`、`worklog today -c path/to/config.toml`。
 
 ### 示例输出
 

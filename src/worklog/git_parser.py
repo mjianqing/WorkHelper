@@ -32,7 +32,7 @@ def parse_commits(
     grouped: dict[str, list[Commit]] = {}
 
     for repo_path in repo_paths:
-        path = Path(repo_path).expanduser()
+        path = Path(repo_path).expanduser().resolve()
         if not path.exists():
             continue
 

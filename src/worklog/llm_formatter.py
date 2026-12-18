@@ -43,9 +43,13 @@ def format_commits(
         return _fallback_output(grouped_commits)
 
     try:
-        return _call_llm(prompt, config)
+        content = _call_llm(prompt, config)
     except Exception:
         return _fallback_output(grouped_commits)
+
+    if not content or not content.strip():
+        return _fallback_output(grouped_commits)
+    return content.strip()
 
 
 def _load_template(template_path: str) -> str:
@@ -70,7 +74,7 @@ def _build_prompt(
         return custom_prompt.replace(
             "{{commits}}", commits_text
         ).replace(
-            "{{date}}", str(grouped_commits)
+            "{{date}}", _dates_text(grouped_commits)
         ).replace(
             "{{language}}", config.language
         ).replace(
@@ -83,6 +87,17 @@ def _build_prompt(
         template=template_content,
         commits=commits_text,
     )
+
+
+def _dates_text(grouped_commits: dict[str, list[Commit]]) -> str:
+    dates = sorted(
+        {c.date.date() for commits in grouped_commits.values() for c in commits}
+    )
+    if not dates:
+        return ""
+    if len(dates) == 1:
+        return dates[0].isoformat()
+    return f"{dates[0].isoformat()} ~ {dates[-1].isoformat()}"
 
 
 def _commits_to_text(grouped_commits: dict[str, list[Commit]]) -> str:
@@ -114,7 +129,7 @@ def _call_openai(prompt: str, config: Config) -> str:
         temperature=0.3,
         timeout=30,
     )
-    return response.choices[0].message.content or _fallback_output({})
+    return response.choices[0].message.content or ""
 
 
 def _call_anthropic(prompt: str, config: Config) -> str:
@@ -132,7 +147,7 @@ def _call_anthropic(prompt: str, config: Config) -> str:
     for block in response.content:
         if hasattr(block, "text"):
             return block.text
-    return _fallback_output({})
+    return ""
 
 
 def _fallback_output(grouped_commits: dict[str, list[Commit]]) -> str:

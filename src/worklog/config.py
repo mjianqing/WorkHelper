@@ -59,6 +59,10 @@ class Config:
 
     @property
     def api_key(self) -> str | None:
+        if self.llm_provider == "anthropic":
+            return os.environ.get("WORKLOG_API_KEY") or os.environ.get(
+                "ANTHROPIC_API_KEY"
+            )
         return os.environ.get("WORKLOG_API_KEY") or os.environ.get(
             "OPENAI_API_KEY"
         )

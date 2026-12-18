@@ -2,6 +2,7 @@ from datetime import date
 
 import click
 
+from . import __version__
 from .config import Config
 from .git_parser import parse_commits
 from .llm_formatter import format_commits
@@ -9,6 +10,7 @@ from .output import to_clipboard, to_stdout, to_webhook
 
 
 @click.group()
+@click.version_option(version=__version__, prog_name="worklog")
 def main():
     """WorkLog - 从 git commits 自动生成工作日志"""
     pass
